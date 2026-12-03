@@ -1,97 +1,61 @@
 import React from 'react';
-import Button from './components/Button';
-import Label from './components/Label';
-import Text from './components/Text';
-import Img from './components/Img';
-import HeroImage from './components/HeroImage';
-import Card from './components/Card';
-import Dropdown from './components/Dropdown';
-import RadioButton from './components/RadioButton';
-import Table from './components/Table';
-import TableHeader from './components/TableHeader';
-import TableRow from './components/TableRow';
-import TableCell from './components/TableCell';
-import TableFooter from './components/TableFooter';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import styled from 'styled-components';
+import NavBar from './components/NavBar';
+import HomePage from './pages/HomePage';
+import WorkPage from './pages/WorkPage';
+import SkillsPage from './pages/SkillsPage';
+import ResourcesPage from './pages/ResourcesPage';
+import SetupPage from './pages/SetupPage';
+import { basicInfo } from './data/portfolio';
 
-const sampleImg =
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400">' +
-      '<rect width="1200" height="400" fill="#f8c8dc"/>' +
-      '</svg>',
-  );
-
-const options = [
-  { value: 'one', label: 'Option 1' },
-  { value: 'two', label: 'Option 2' },
-  { value: 'three', label: 'Option 3' },
+export const navLinks = [
+  { label: 'Home', to: '/' },
+  { label: 'Work', to: '/work' },
+  { label: 'Skills', to: '/skills' },
+  { label: 'Resources', to: '/resources' },
+  { label: 'Setup', to: '/setup' },
 ];
 
-const section: React.CSSProperties = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '1rem',
-  alignItems: 'center',
-  marginBottom: '2rem',
-};
+const Main = styled.main`
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+`;
 
-function Showcase({ disabled }: { disabled: boolean }) {
-  return (
-    <div>
-      <h2>{disabled ? 'Disabled state' : 'Default state'}</h2>
+const Footer = styled.footer`
+  text-align: center;
+  padding: 1.5rem 1rem;
+  border-top: 4px solid #5c2a3e;
+  background-color: #a8c69f;
+  color: #5c2a3e;
+`;
 
-      <HeroImage
-        src={sampleImg}
-        title="Welcome"
-        subtitle="My component library"
-        disabled={disabled}
-      />
-
-      <div style={{ ...section, marginTop: '1.5rem' }}>
-        <Button label="Button" disabled={disabled} />
-        <Label text="Label" disabled={disabled} />
-        <Text text="This is an example text." disabled={disabled} />
-        <Dropdown options={options} label="Select" disabled={disabled} />
-        <RadioButton label="Option A" disabled={disabled} />
-      </div>
-
-      <div style={section}>
-        <Img src={sampleImg} alt="Example image" disabled={disabled} />
-        <Card
-          title="Card title"
-          description="This is an example description."
-          disabled={disabled}
-        />
-      </div>
-
-      <Table disabled={disabled}>
-        <TableHeader columns={['Name', 'Age', 'City']} disabled={disabled} />
-        <tbody>
-          <TableRow disabled={disabled}>
-            <TableCell disabled={disabled}>Ana</TableCell>
-            <TableCell disabled={disabled}>28</TableCell>
-            <TableCell disabled={disabled}>Winnipeg</TableCell>
-          </TableRow>
-          <TableRow disabled={disabled}>
-            <TableCell disabled={disabled}>Luis</TableCell>
-            <TableCell disabled={disabled}>34</TableCell>
-            <TableCell disabled={disabled}>Toronto</TableCell>
-          </TableRow>
-        </tbody>
-        <TableFooter text="Total: 2 people" colSpan={3} disabled={disabled} />
-      </Table>
-    </div>
-  );
-}
+export const AppRoutes: React.FC = () => (
+  <>
+    <NavBar brand={`★ ${basicInfo.name.split(' ')[0]}`} links={navLinks} />
+    <Main>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/work" element={<WorkPage />} />
+        <Route path="/skills" element={<SkillsPage />} />
+        <Route path="/resources" element={<ResourcesPage />} />
+        <Route path="/setup" element={<SetupPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Main>
+    <Footer>
+      © {new Date().getFullYear()} {basicInfo.name} · Made with React,
+      TypeScript and a lot of tea
+    </Footer>
+  </>
+);
 
 function App() {
   return (
-    <div style={{ maxWidth: 1000, margin: '0 auto', padding: '1rem' }}>
-      <h1>Component Library</h1>
-      <Showcase disabled={false} />
-      <hr style={{ margin: '2rem 0' }} />
-      <Showcase disabled={true} />
-    </div>
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }
 
