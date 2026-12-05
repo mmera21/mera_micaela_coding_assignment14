@@ -1,56 +1,90 @@
-# Assignment 13: UI Component Library – Build Checks
+# Assignment 14: Portfolio Website
 
 **Author:** Micaela Mera
-**Repo:** https://github.com/mmera21/mera_micaela_ui_assigment13
 
-My UI component library from Assignment 12 (React + TypeScript + styled-components + Storybook) with code quality checks added to the build process.
+A cozy, pixel-style portfolio built with Create React App, TypeScript and my component library. It runs as a production build in Docker at **http://localhost:5575**.
 
-## Run with Docker (localhost:8018)
+- **Container name:** `mera_micaela_coding_assignment14`
+- **Working directory:** `/mera_micaela_final_site`
+- **Port:** `5575`
+
+## Requirements
+
+- Git
+- Docker Desktop (open, with **"Engine running"**)
+
+## Run with Docker
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/mmera21/mera_micaela_coding_assignment14.git
+   cd mera_micaela_coding_assignment14
+   ```
+
+2. Build the image:
+
+   ```bash
+   docker build -t mera_micaela_coding_assignment14 .
+   ```
+
+3. Run the container:
+
+   ```bash
+   docker run -d -p 5575:5575 --name mera_micaela_coding_assignment14 mera_micaela_coding_assignment14
+   ```
+
+4. Open **http://localhost:5575** (or http://127.0.0.1:5575).
+
+To stop and remove the container:
 
 ```bash
-git clone https://github.com/mmera21/mera_micaela_ui_assigment13.git
-cd mera_micaela_ui_assigment13
-
-docker build -t mera_micaela_coding_assignment13 .
-docker run -d -p 8018:8018 --name mera_micaela_coding_assignment13 mera_micaela_coding_assignment13
+docker rm -f mera_micaela_coding_assignment14
 ```
 
-Open **http://localhost:8018** (or http://127.0.0.1:8018).
+## How the Dockerfile works
 
-- **Container name:** `mera_micaela_coding_assignment13`
-- **Working directory:** `/mera_micaela_ui_garden_build_checks`
-- **Serves:** the production build (`npm run build`) on port 8018
+It has two stages:
 
-## Run locally
+1. **Build:** installs the dependencies with `npm ci` and creates the production build with `npm run build`.
+2. **Serve:** copies only the `build` folder into a clean image and serves it with `serve` on port 5575. The `-s` flag lets you refresh any page (like `/work`) without a 404.
+
+## Portfolio sections
+
+| Page | Content |
+| --- | --- |
+| Home | Basic information and contact links |
+| Work | Projects with title, description, image, link and tech list |
+| Skills | Description, languages/frameworks and tools |
+| Resources | Learning resources with title, icon, summary and link |
+| Setup | VS Code setup, terminal setup and editor font |
+
+All the text is in `src/data/portfolio.ts`.
+
+## Local development and Storybook
+
+Requires Node.js 22.
 
 ```bash
-npm install   # also installs the Husky hooks
-npm start
+npm install
+npm start            # site at http://localhost:3000
+npm run storybook    # components at http://localhost:6006
 ```
 
-## Code quality checks
+The site reuses my library components (`HeroImage`, `Card`, `Text`, `Img`, `Table`...) and adds new ones (`NavBar`, `PixelPanel`, `TagList`, `ProjectCard`, `ResourceCard`). Each one has stories and tests.
 
-| Script | What it does |
+## Code quality and CI/CD
+
+| Command | What it does |
 | --- | --- |
 | `npm run format:check` | Prettier check |
-| `npm run lint` | ESLint check (fails on any warning) |
-| `npm run test:ci` | Runs all tests once |
+| `npm run lint` | ESLint check |
+| `npm run test:ci` | Unit tests |
 
-### Husky (pre-commit)
+- **Husky** runs these three checks before every commit and blocks the commit if one fails.
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs the same checks plus the production build on every push. Results are in the **Actions** tab.
 
-`.husky/pre-commit` runs Prettier, ESLint and the tests before every commit. If any check fails, the commit is blocked.
+## Troubleshooting
 
-### GitHub Actions
-
-`.github/workflows/ci.yml` runs the same checks plus the production build on every push and pull request. If the Husky hooks are skipped (`git commit --no-verify`), the workflow fails on GitHub and I get an email notification.
-
-## Steps I followed
-
-1. Installed **Prettier** and `eslint-config-prettier`, and added `.prettierrc` and `.prettierignore`.
-2. Added `"prettier"` to the **ESLint** config so the two tools don't conflict.
-3. Added the `format`, `format:check`, `lint` and `test:ci` scripts to `package.json`.
-4. Installed **Husky** (`npx husky init`) and set the pre-commit hook to run the three checks.
-5. Created the **GitHub Actions** workflow in `.github/workflows/ci.yml`.
-6. Updated the **Dockerfile** to use port 8018, the new working directory, `npm ci` and `HUSKY=0`.
-
-Screenshots of Husky blocking commits, the GitHub Actions results and the app running in Docker are in the `photos/` folder.
+- **`failed to connect to the docker API`:** open Docker Desktop and wait for "Engine running".
+- **`container name is already in use`:** run `docker rm -f mera_micaela_coding_assignment14` and try again.
